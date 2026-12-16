@@ -5,7 +5,6 @@ import { defineSecret, defineString } from 'firebase-functions/params';
 import nodemailer from 'nodemailer';
 import type { Response } from 'express';
 
-const smtpPass = defineSecret('SMTP_PASS');
 const recaptchaSecret = defineSecret('RECAPTCHA_SECRET');
 
 const smtpHost = defineString('SMTP_HOST');
@@ -163,7 +162,7 @@ export const submit = onRequest(
     region: 'us-central1',
     cors: false,
     invoker: 'public',
-    secrets: [smtpPass, recaptchaSecret],
+    secrets: [recaptchaSecret],
     maxInstances: 5,
   },
   async (req, res) => {
@@ -179,7 +178,7 @@ export const submit = onRequest(
 
     const host = smtpHost.value().trim();
     const user = smtpUser.value().trim();
-    const pass = smtpPass.value().trim();
+    const pass = (process.env.SMTP_PASS ?? '').trim();
     const recipients = parseEmails(notifyTo.value());
     const sender = fromEmail.value().trim();
     const senderName = fromName.value().trim() || 'Diabolic Media';

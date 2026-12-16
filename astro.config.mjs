@@ -12,6 +12,17 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   build: { format: 'directory' },
+  image: {
+    service: {
+      entrypoint: 'astro/assets/services/sharp',
+      config: {
+        webp: {
+          effort: 6,
+          alphaQuality: 100,
+        },
+      },
+    },
+  },
   integrations: [
     mdx(),
     icon(),

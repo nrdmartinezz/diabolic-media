@@ -1,11 +1,18 @@
 ---
+import { getImage } from 'astro:assets';
 import texture from '../../assets/home/leather2.png';
+
+const leather = await getImage({
+  src: texture,
+  format: 'webp',
+  quality: 90,
+});
 ---
 
 <div class="pointer-events-none absolute inset-0" aria-hidden="true">
   <div
     class="bg-night absolute inset-0 bg-repeat"
-    style={`background-image: url("${texture.src}"); background-size: cover;`}
+    style={`background-image: url("${leather.src}"); background-size: cover;`}
   >
   </div>
   <slot />
