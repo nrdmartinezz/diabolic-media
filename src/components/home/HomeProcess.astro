@@ -1,6 +1,9 @@
 ---
+import { Image } from 'astro:assets';
 import BrandButton from '../brand/BrandButton.astro';
 import ParchmentSection from './ParchmentSection.astro';
+import geometryArt from '../../assets/home/process-geometry.png';
+import figureArt from '../../assets/home/process-figure.png';
 
 const phases = [
   {
@@ -27,6 +30,18 @@ const phases = [
 ---
 
 <ParchmentSection id="work">
+  <div
+    slot="plate"
+    class="absolute top-[18%] left-0 h-[70%] w-[78%] opacity-[0.06] lg:top-[25.5%] lg:left-[2.5%] lg:h-[90%] lg:w-[56%] lg:opacity-10"
+  >
+    <Image src={geometryArt} alt="" class="h-full w-full object-contain object-left" />
+  </div>
+  <div
+    slot="plate"
+    class="absolute right-0 bottom-0 h-[42%] w-[88%] opacity-20 lg:top-[23%] lg:right-auto lg:bottom-auto lg:left-[51.7%] lg:h-[57%] lg:w-[48%] lg:opacity-[0.38]"
+  >
+    <Image src={figureArt} alt="" class="h-full w-full object-contain object-right-bottom" />
+  </div>
   <div class="grid items-start gap-14 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1fr)] lg:gap-28">
     <div class="flex max-w-[24rem] flex-col gap-6">
       <p

@@ -1,16 +1,14 @@
 ---
-import texture from '../../assets/home/texture.jpg';
+import texture from '../../assets/home/leather2.png';
 ---
 
 <div class="pointer-events-none absolute inset-0" aria-hidden="true">
-  <div class="bg-night absolute inset-0"></div>
-  <img
-    src={texture.src}
-    alt=""
-    width={texture.width}
-    height={texture.height}
-    class="absolute inset-0 h-full w-full max-w-none object-none object-center"
-  />
+  <div
+    class="bg-night absolute inset-0 bg-repeat"
+    style={`background-image: url("${texture.src}"); background-size: cover;`}
+  >
+  </div>
+  <slot />
   <div
     class="absolute inset-0 bg-[linear-gradient(90deg,rgba(17,11,8,0.24)_0%,rgba(17,11,8,0)_31%,rgba(17,11,8,0)_68%,rgba(17,11,8,0.25)_100%)]"
   >

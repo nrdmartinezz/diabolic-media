@@ -1,6 +1,7 @@
 ---
 /**
- * Site header. Dark bar so the transparent wordmark has no visible box.
+ * Site header. Overlay mode (homepage) is clear at the top of the page and
+ * paints the dark bar once the user has scrolled.
  */
 import Logo from '../brand/Logo.astro';
 import BrandButton from '../brand/BrandButton.astro';
@@ -24,8 +25,8 @@ const linkClass =
 <header
   data-sticky={overlay ? 'overlay' : sticky}
   class:list={[
-    'z-50 w-full border-b border-[rgba(212,190,145,0.42)] bg-[#181818]',
-    overlay ? 'fixed inset-x-0 top-0' : 'sticky top-0',
+    'z-50 w-full border-b',
+    overlay ? 'fixed inset-x-0 top-0' : 'sticky top-0 border-[rgba(212,190,145,0.42)] bg-[#181818]',
   ]}
 >
   <div
@@ -65,7 +66,15 @@ const linkClass =
 
 <style>
   header[data-sticky='overlay'] {
-    transition: background-color 150ms ease;
+    background-color: transparent;
+    border-color: rgba(212, 190, 145, 0.42);
+    transition:
+      background-color 200ms ease,
+      transform 280ms ease;
+  }
+
+  header[data-sticky='overlay'][data-scrolled='true'] {
+    background-color: #181818;
   }
 
   header[data-hidden='true'] {
@@ -97,7 +106,7 @@ const linkClass =
         const y = window.scrollY;
         header.dataset.scrolled = String(y > 8);
 
-        if (mode === 'hide-on-scroll') {
+        if (mode === 'overlay' || mode === 'hide-on-scroll') {
           const navOpen =
             document.querySelector('#nav-toggle')?.getAttribute('aria-expanded') === 'true' ||
             document.querySelector('.mega-item[data-open="true"]') !== null;

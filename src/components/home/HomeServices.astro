@@ -1,6 +1,12 @@
 ---
+import { Image } from 'astro:assets';
 import BrandButton from '../brand/BrandButton.astro';
 import ParchmentSection from './ParchmentSection.astro';
+import deskArt from '../../assets/home/services-desk.png';
+import strategyArt from '../../assets/home/service-strategy.png';
+import contentArt from '../../assets/home/service-content.png';
+import paidArt from '../../assets/home/service-paid.png';
+import analyticsArt from '../../assets/home/service-analytics.png';
 
 const services = [
   {
@@ -8,29 +14,36 @@ const services = [
     title: 'Social Strategy',
     kicker: 'Plan and direction',
     body: 'We build a clear social media plan around your audience, goals, platforms, content themes, and competitors, so every post has a job to do.',
+    art: strategyArt,
   },
   {
     numeral: 'II',
     title: 'Content Creation',
     kicker: 'Content people want to see',
     body: 'From creative direction and design to copywriting and video, we create content that feels current, looks like your brand, and earns attention.',
+    art: contentArt,
   },
   {
     numeral: 'III',
     title: 'Paid Social',
     kicker: 'Campaigns built to convert',
     body: 'We plan and manage Meta, TikTok, and Pinterest campaigns designed to reach the right people, use your budget wisely, and drive measurable action.',
+    art: paidArt,
   },
   {
     numeral: 'IV',
     title: 'Analytics & Reporting',
     kicker: 'Clear reporting, better decisions',
     body: 'Each month, we show you what is working, what needs attention, and what we recommend next—without burying the story in vanity metrics.',
+    art: analyticsArt,
   },
 ];
 ---
 
 <ParchmentSection id="services">
+  <div slot="plate" class="absolute top-[32%] left-[2.5%] h-[79%] w-[45%] opacity-20">
+    <Image src={deskArt} alt="" class="h-full w-full object-contain object-left" />
+  </div>
   <div class="grid items-start gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-10">
     <div class="flex max-w-[34rem] flex-col gap-6">
       <p
@@ -57,17 +70,24 @@ const services = [
     <ol class="grid gap-x-[15px] gap-y-[21px] sm:grid-cols-2">
       {
         services.map((service) => (
-          <li class="flex flex-col gap-5 bg-[rgba(238,232,215,0.76)] px-6 pt-7 pb-8">
-            <span class="font-heading text-burgundy text-[1.55rem] leading-none italic">
+          <li class="relative flex flex-col gap-5 overflow-hidden bg-[rgba(238,232,215,0.76)] px-6 pt-7 pb-8">
+            <Image
+              src={service.art}
+              alt=""
+              class="pointer-events-none absolute top-[8%] left-[38%] h-[85%] w-auto max-w-none object-contain opacity-20"
+            />
+            <span class="font-heading text-burgundy relative text-[1.55rem] leading-none italic">
               {service.numeral}
             </span>
-            <div class="flex flex-col gap-1.5">
+            <div class="relative flex flex-col gap-1.5">
               <h3 class="font-heading text-[1.55rem] leading-none font-bold">{service.title}</h3>
               <p class="font-heading text-[10.6px] leading-snug font-bold tracking-[0.1em] text-[#5b4828] uppercase">
                 {service.kicker}
               </p>
             </div>
-            <p class="text-bark text-[16.8px] leading-[1.45] font-medium">{service.body}</p>
+            <p class="text-bark relative text-[16.8px] leading-[1.45] font-medium">
+              {service.body}
+            </p>
           </li>
         ))
       }

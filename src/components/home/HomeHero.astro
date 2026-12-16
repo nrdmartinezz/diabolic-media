@@ -2,15 +2,25 @@
 import { Image } from 'astro:assets';
 import DarkTexture from '../brand/DarkTexture.astro';
 import BrandButton from '../brand/BrandButton.astro';
-import heroArt from '../../assets/home/hero-engraving.png';
+import inferno from '../../assets/home/DantesInferno.jpg';
 ---
 
 <section class="text-cream relative overflow-hidden">
-  <DarkTexture />
+  <DarkTexture>
+    <Image
+      src={inferno}
+      alt=""
+      widths={[541]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      class="absolute inset-0 h-full w-full max-w-none object-cover opacity-[0.22]"
+    />
+  </DarkTexture>
   <div
-    class="relative mx-auto grid w-full max-w-[1440px] items-center gap-12 px-6 pt-36 pb-16 lg:grid-cols-2 lg:px-16 lg:pt-[165px] lg:pb-12"
+    class="relative mx-auto flex w-full max-w-[1440px] justify-center px-6 pt-36 pb-16 lg:px-16 lg:pt-[165px] lg:pb-[62px]"
   >
-    <div class="flex max-w-[640px] flex-col gap-6 lg:py-8 lg:pl-8">
+    <div class="flex w-full max-w-[822px] flex-col items-center gap-6 py-8 text-center">
       <p
         class="font-heading text-rose text-[10.2px] leading-none font-bold tracking-[0.16em] uppercase"
       >
@@ -18,18 +28,29 @@ import heroArt from '../../assets/home/hero-engraving.png';
       </p>
 
       <h1
-        class="font-heading text-cream text-[clamp(3.25rem,8.89vw,8rem)] leading-[0.76] font-medium tracking-[-0.054em] [text-shadow:0_2px_18px_rgba(0,0,0,0.38)]"
+        class="font-heading text-cream flex w-full flex-col items-center gap-2.5 [text-shadow:0_2px_18px_rgba(0,0,0,0.38)]"
       >
-        Thy audience
-        <br />
-        awaits.
-        <span class="text-accent-400 mt-2 block font-normal italic">We summon them.</span>
+        <span
+          class="text-[clamp(2.5rem,4.45vw,4rem)] leading-[0.81] font-medium tracking-[-0.076em]"
+        >
+          Thy audience awaits.
+        </span>
+        <span
+          class="text-accent-400 text-[clamp(3rem,6.67vw,6rem)] leading-none font-normal tracking-[-0.072em] italic"
+        >
+          We summon them.
+        </span>
       </h1>
 
-      <div class="flex w-full max-w-[535px] items-center gap-3 pt-1" aria-hidden="true">
-        <span class="to-accent-400 h-px flex-1 bg-linear-to-r from-transparent"></span>
-        <span class="text-accent-400 text-[12.8px]">✦</span>
-        <span class="from-accent-400 h-px flex-1 bg-linear-to-r to-transparent"></span>
+      <div
+        class="flex w-full max-w-[535px] items-center justify-center gap-3 pt-1"
+        aria-hidden="true"
+      >
+        <span class="to-accent-400 h-px w-[210px] max-w-[38%] bg-linear-to-r from-transparent"
+        ></span>
+        <span class="text-accent-400 shrink-0 text-[12.8px]">✦</span>
+        <span class="from-accent-400 h-px w-[210px] max-w-[38%] bg-linear-to-r to-transparent"
+        ></span>
       </div>
 
       <p
@@ -39,26 +60,10 @@ import heroArt from '../../assets/home/hero-engraving.png';
         with a singular visual point of view.
       </p>
 
-      <div class="flex flex-wrap gap-3.5 pt-2">
+      <div class="flex flex-wrap justify-center gap-3.5 pt-2">
         <BrandButton href="/#contact">Get in Touch</BrandButton>
         <BrandButton href="/#services" variant="parchment" width="auto">Our Services</BrandButton>
       </div>
-    </div>
-
-    <div class="flex justify-center lg:justify-end lg:py-8 lg:pr-6">
-      <figure class="w-full max-w-[366px] p-3">
-        <div class="border border-[rgba(52,41,25,0.48)]">
-          <Image
-            src={heroArt}
-            alt="Antique engraving of a horned, winged guardian framed by thorned roses and Gothic architecture"
-            widths={[366, 732, 1100]}
-            sizes="(min-width: 1024px) 366px, 80vw"
-            loading="eager"
-            fetchpriority="high"
-            class="h-auto w-full"
-          />
-        </div>
-      </figure>
     </div>
   </div>
 </section>

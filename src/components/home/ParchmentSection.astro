@@ -19,6 +19,9 @@ const { id, class: className } = Astro.props;
     aria-hidden="true"
   >
   </div>
+  <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+    <slot name="plate" />
+  </div>
   <div
     class="pointer-events-none absolute inset-x-6 top-[18px] border-t border-[rgba(35,31,25,0.56)] lg:inset-x-30"
     aria-hidden="true"
