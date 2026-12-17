@@ -49,19 +49,21 @@ import demonArt from '../../assets/home/about-demon.png';
     </figure>
 
     <div class="relative z-10 flex w-full max-w-[710px] flex-col gap-2.5">
-      <div class="grid items-start gap-8 pt-5 sm:grid-cols-2 sm:gap-[30px]">
+      <div
+        class="flex flex-col gap-8 bg-[linear-gradient(180deg,transparent_0%,rgba(221,212,187,0.78)_0.75rem,rgba(221,212,187,0.96)_2.25rem,rgba(221,212,187,0.96)_6.75rem,transparent_12rem)] px-3 pt-5 sm:px-5"
+      >
         <p class="text-bark text-[18.9px] leading-[1.55] font-medium">
           <span
-            class="font-heading text-burgundy float-left mt-1 mr-3 text-[clamp(4.5rem,8vw,5.8rem)] leading-[0.7] font-medium"
+            class="font-heading text-burgundy mr-1 align-baseline text-[clamp(4.5rem,8vw,5.8rem)] leading-none font-medium"
             >D</span
           >iabolic Media helps brands show up consistently and recognizably on social media.
         </p>
-        <p class="text-bark text-[18.9px] leading-[1.55] font-medium">
+        <p class="text-bark pb-8 text-[18.9px] leading-[1.55] font-medium">
           We follow the trends that matter, then shape them around your point of view. The result
           feels current without looking like everyone else.
         </p>
       </div>
-      <BrandButton href="/#contact">Get in Touch</BrandButton>
+      <BrandButton href="/#contact" class="mx-auto">Get in Touch</BrandButton>
     </div>
   </div>
 </ParchmentSection>

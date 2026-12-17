@@ -10,11 +10,16 @@ Browser form
   → reCAPTCHA v3 token attached, when a site key is set
   → POST /api/submit/ (JSON via fetch, or a normal form post without JS)
   → honeypot + optional reCAPTCHA verified
-  → HTML templates rendered
-  → SMTP sends the notification
+  → insert contact_submissions in Supabase (email_status pending), when configured
+  → Resend SMTP sends the notification from noreply@diabolicsocial.com
   → optional autoreply to the submitter
+  → row updated to sent or failed
   → redirect to /thank-you/
 ```
+
+A saved lead still returns success when Resend rejects the message. The visitor reaches `/thank-you/`. Filter `email_status = failed` in the Supabase table editor to find those rows. The function returns an error only when the row was not saved and the email was not sent.
+
+`noreply@diabolicsocial.com` is a From address only. It has no mailbox. Replies to a notification go to the person who submitted the form. The inbox for new enquiries stays `NOTIFY_TO`.
 
 **Frontend** (`src/config/site.ts`):
 
@@ -23,46 +28,64 @@ Browser form
 
 **Backend** (`functions/`):
 
-| Path                      | Role                                   |
-| ------------------------- | -------------------------------------- |
-| `src/index.ts`            | HTTPS function `submit`                |
-| `templates/*.html`        | The same branded HTML emails as before |
-| `.env`                    | Non-secret mail settings (gitignored)  |
-| Secret `SMTP_PASS`        | Mailbox password                       |
-| Secret `RECAPTCHA_SECRET` | Optional. Only checked when it is set  |
+| Path                               | Role                                      |
+| ---------------------------------- | ----------------------------------------- |
+| `src/index.ts`                     | HTTPS function `submit`                   |
+| `templates/*.html`                 | Branded HTML emails                       |
+| `.env` / `.env.diabolic-media`     | Non-secret mail and Supabase URL settings |
+| Secret `RESEND_API_KEY`            | Resend API key, used as the SMTP password |
+| Secret `SUPABASE_SERVICE_ROLE_KEY` | Service role key. Server-side only.       |
+| Secret `RECAPTCHA_SECRET`          | Optional. Only checked when it is set     |
+
+The service role key never goes to the browser. The table has row level security enabled and no policies, so the anon key cannot read or insert leads.
 
 ## Mail settings
 
-Copy `functions/.env.example` to `functions/.env` and fill it in. Do not commit `.env`.
+Copy `functions/.env.example` to `functions/.env` for the emulator. Production reads `functions/.env.diabolic-media` on deploy. Do not commit `.env` or secrets.
 
-| Key                   | Purpose                                                  |
-| --------------------- | -------------------------------------------------------- |
-| `SMTP_HOST`           | SMTP server, such as `smtp.gmail.com`                    |
-| `SMTP_PORT`           | `587` for STARTTLS, `465` for implicit TLS               |
-| `SMTP_USER`           | SMTP username                                            |
-| `NOTIFY_TO`           | Inbox for new enquiries. Comma-separate several.         |
-| `FROM_EMAIL`          | From address. Must be allowed by the SMTP account.       |
-| `FROM_NAME`           | From display name                                        |
-| `SITE_URL`            | Used in the email templates                              |
-| `SITE_PHONE`          | Display phone in the email footer                        |
-| `SITE_PHONE_HREF`     | `tel:` href, digits only with country code               |
-| `TIMEZONE`            | Timestamp zone. Defaults to `America/New_York`           |
-| `SEND_AUTOREPLY`      | `true` sends the visitor a confirmation                  |
-| `RECAPTCHA_MIN_SCORE` | Score threshold when reCAPTCHA is enabled. Default `0.5` |
+| Key                   | Purpose                                                                |
+| --------------------- | ---------------------------------------------------------------------- |
+| `SMTP_HOST`           | `smtp.resend.com`                                                      |
+| `SMTP_PORT`           | `465` for implicit TLS                                                 |
+| `SMTP_USER`           | Literal username `resend`                                              |
+| `NOTIFY_TO`           | Inbox for new enquiries. Comma-separate several.                       |
+| `FROM_EMAIL`          | `noreply@diabolicsocial.com` after the domain is verified in Resend    |
+| `FROM_NAME`           | From display name                                                      |
+| `SUPABASE_URL`        | `https://<project-ref>.supabase.co`. Blank skips the database write.   |
+| `SITE_URL`            | Used in the email templates                                            |
+| `SITE_PHONE`          | Display phone in the email footer                                      |
+| `SITE_PHONE_HREF`     | `tel:` href, digits only with country code                             |
+| `TIMEZONE`            | Timestamp zone. Defaults to `America/New_York`                         |
+| `SEND_AUTOREPLY`      | `true` sends the visitor a confirmation. A failed autoreply is logged. |
+| `RECAPTCHA_MIN_SCORE` | Score threshold when reCAPTCHA is enabled. Default `0.5`               |
 
-Store the mailbox password as a secret, not in `.env`:
+Store secrets in Secret Manager, not in `.env`:
 
 ```bash
-npx -y firebase-tools@latest functions:secrets:set SMTP_PASS --project diabolic-media
+npx -y firebase-tools@latest functions:secrets:set RESEND_API_KEY --project diabolic-media
+npx -y firebase-tools@latest functions:secrets:set SUPABASE_SERVICE_ROLE_KEY --project diabolic-media
 ```
 
-For local emulators, put the same value in `functions/.secret.local`:
+For local emulators, put the same values in `functions/.secret.local`:
 
 ```
-SMTP_PASS=your-app-password
+RESEND_API_KEY=re_your_api_key
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 ```
 
-Gmail needs an [app password](https://myaccount.google.com/apppasswords) and `smtp.gmail.com`. Use that mailbox as both `SMTP_USER` and `FROM_EMAIL`.
+### Resend
+
+1. Add the domain `diabolicsocial.com` in Resend.
+2. Publish the SPF and DKIM records it shows at the domain host.
+3. Create an API key and store it as `RESEND_API_KEY`.
+
+Until those records verify, Resend rejects the From address. The lead is still stored with `email_status = failed`.
+
+### Supabase
+
+Apply [supabase/migrations/20261217010000_contact_submissions.sql](../supabase/migrations/20261217010000_contact_submissions.sql) in the SQL editor (or `supabase db query --linked -f` that file). Then set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
+
+If either value is missing, the function keeps sending email and logs that the database write was skipped.
 
 ### reCAPTCHA
 
@@ -81,7 +104,7 @@ npm run build
 npx -y firebase-tools@latest deploy --project diabolic-media --only functions,hosting
 ```
 
-The function build runs before deploy (`tsc` in `functions/`).
+The function build runs before deploy (`tsc` in `functions/`). Deploy fails until `RESEND_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `RECAPTCHA_SECRET` exist in Secret Manager. A blank Supabase URL is allowed; a missing secret is not.
 
 ## Local testing
 
@@ -120,18 +143,19 @@ Use inline CSS. Email clients strip `<style>` blocks inconsistently.
 
 ## Security
 
-- SMTP password and the reCAPTCHA secret stay in Secret Manager.
-- Honeypot field `_gotcha`. A filled honeypot gets a fake success response.
-- reCAPTCHA v3 is verified only when `RECAPTCHA_SECRET` is set.
+- The Resend API key, Supabase service role key, and reCAPTCHA secret stay in Secret Manager.
+- Honeypot field `_gotcha`. A filled honeypot gets a fake success response and is not stored.
+- reCAPTCHA v3 is verified only when `RECAPTCHA_SECRET` is set and is not `off`.
 - Five submissions per IP per minute, per function instance.
 - Template filenames are fixed in code. Nothing from the request chooses a path.
+- `contact_submissions` has RLS enabled and no policies.
 
 ## Troubleshooting
 
-| Symptom                           | Likely cause                                                                 |
-| --------------------------------- | ---------------------------------------------------------------------------- |
-| "Form is temporarily unavailable" | `SMTP_HOST`, `SMTP_USER`, `FROM_EMAIL`, `NOTIFY_TO`, or `SMTP_PASS` is blank |
-| "Verification failed"             | reCAPTCHA secret mismatch, or the domain is not allowed                      |
-| Notification never arrives        | SMTP auth failed, or `FROM_EMAIL` is not allowed by the provider             |
-| Lands in spam                     | Send from the domain mailbox and set SPF/DKIM                                |
-| 404 on submit                     | Hosting rewrite missing, or the function was not deployed                    |
+| Symptom                           | Likely cause                                                                     |
+| --------------------------------- | -------------------------------------------------------------------------------- |
+| "Form is temporarily unavailable" | Mail settings or `RESEND_API_KEY` is blank, and the Supabase insert did not save |
+| "Verification failed"             | reCAPTCHA secret mismatch, or the domain is not allowed                          |
+| Thank-you page, no email          | Resend rejected the send, or the domain is not verified. Check `email_status`    |
+| Lands in spam                     | SPF/DKIM for `diabolicsocial.com` are missing or still propagating               |
+| 404 on submit                     | Hosting rewrite missing, or the function was not deployed                        |
